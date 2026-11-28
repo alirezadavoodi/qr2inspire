@@ -4,3 +4,7 @@ Scan the QR code, get a random piece of inspiring content (talk, speech, short f
 
 - `index.html` — the scan-and-play page (YouTube IFrame player, weighted random pick, 👍/👎 rating)
 - `content.json` — the content pool (spoilers!)
+
+## Meditation QR
+- `meditate/` — same player, separate pool (`meditation.json`) and separate history/preferences
+- `qr/meditate.png|svg`, `poster/scan-to-breathe-*.pdf`
