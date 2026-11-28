@@ -96,9 +96,9 @@
   </header>
 
   <section class="card" id="ask">
-    <span class="chip" id="theme">Today's question</span>
+    <span class="chip" id="theme">Your prompt</span>
     <h1 class="q" id="question">…</h1>
-    <button class="another" id="another" type="button">Try a different question</button>
+    <button class="another" id="another" type="button">Give me a different one</button>
 
     <!-- Voice mode -->
     <div id="voice">
@@ -133,7 +133,7 @@
     <div class="seal">🌱</div>
     <div class="big">Thank you.</div>
     <p>Your answer is saved. Taking a moment for yourself is how growth happens, one day at a time.</p>
-    <p>Come back tomorrow for a new question.</p>
+    <p>Scan again anytime for a new prompt.</p>
   </section>
 
   <aside class="quote" id="quoteBox">
@@ -163,22 +163,31 @@ $("date").textContent = now.toLocaleDateString(undefined, { weekday: "long", mon
 const dayNum = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
 
 let data = null, pIndex = 0, current = null;
+function pickQuote(theme) {
+  const qs = data.quotes.filter(q => q.theme === theme);
+  return qs[Math.floor(Math.random() * qs.length)] || data.quotes[0];
+}
 function setPrompt(i) {
-  const ps = data.prompts;
-  pIndex = ((i % ps.length) + ps.length) % ps.length;
-  const p = ps[pIndex];
-  const qs = data.quotes.filter(q => q.theme === p.theme);
-  const q = qs[(dayNum + pIndex) % qs.length] || data.quotes[0];
+  const p = data.prompts[i]; pIndex = i;
+  const q = pickQuote(p.theme);
   current = { prompt: p.q, theme: p.theme, quote: q.text, quoteBy: q.by };
-  $("theme").textContent = "Today's question · " + p.theme;
+  $("theme").textContent = "Your prompt · " + p.theme;
   $("question").textContent = p.q;
   $("quote").textContent = q.text;
   $("quoteBy").textContent = q.by;
+  const seen = store.get("seen", []).filter(x => x !== p.q); seen.unshift(p.q);
+  store.set("seen", seen.slice(0, Math.floor(data.prompts.length * 0.6)));
+}
+function randomPrompt() {
+  const seen = store.get("seen", []);
+  let idx = data.prompts.map((p, i) => i).filter(i => i !== pIndex && !seen.includes(data.prompts[i].q));
+  if (!idx.length) idx = data.prompts.map((p, i) => i).filter(i => i !== pIndex);
+  setPrompt(idx[Math.floor(Math.random() * idx.length)]);
 }
 fetch("prompts.json", { cache: "no-store" }).then(r => r.json()).then(d => {
-  data = d; setPrompt(dayNum * 7);   // spread days across the list
-}).catch(() => { $("question").textContent = "What is one thing you're grateful for today?"; current = { prompt: $("question").textContent, theme: "positivity", quote: "", quoteBy: "" }; });
-$("another").onclick = () => { if (data) setPrompt(pIndex + 1); };
+  data = d; pIndex = -1; randomPrompt();
+}).catch(() => { $("question").textContent = "Say one thing you're thankful for today."; current = { prompt: $("question").textContent, theme: "positivity", quote: "", quoteBy: "" }; });
+$("another").onclick = () => { if (data) randomPrompt(); };
 
 // ---- Is saving set up? (sheet script v3 answers ?ping) ----
 let canSave = null;
