@@ -1,0 +1,39 @@
+{
+ "version": 1,
+ "prompts": [
+  {"theme":"growth","q":"What is one small way you've grown this year that nobody else may have noticed?"},
+  {"theme":"growth","q":"What is something you're learning right now, and what has it taught you about yourself?"},
+  {"theme":"growth","q":"If you could give advice to yourself from one year ago, what would you say?"},
+  {"theme":"growth","q":"What is one habit you'd love to plant today, so it can grow over the next year?"},
+  {"theme":"hope","q":"What is something you're quietly looking forward to?"},
+  {"theme":"hope","q":"Describe a moment, big or small, that made you believe things can get better."},
+  {"theme":"hope","q":"What would you like your life to feel like one year from today?"},
+  {"theme":"hope","q":"Who gives you hope, and what would you like to tell them?"},
+  {"theme":"resilience","q":"Think of a hard time you made it through. What helped you keep going?"},
+  {"theme":"resilience","q":"What is a strength you discovered in yourself only because life got difficult?"},
+  {"theme":"resilience","q":"What would you tell a friend facing what you're facing right now?"},
+  {"theme":"resilience","q":"What is one thing that's still standing in your life, despite everything?"},
+  {"theme":"positivity","q":"What are three small things that went right today?"},
+  {"theme":"positivity","q":"Who made your life a little better recently, and how?"},
+  {"theme":"positivity","q":"What is something ordinary you're grateful for that you usually take for granted?"},
+  {"theme":"positivity","q":"What made you smile or laugh this week?"}
+ ],
+ "quotes": [
+  {"theme":"growth","text":"Be not afraid of growing slowly; be afraid only of standing still.","by":"Chinese proverb"},
+  {"theme":"growth","text":"What you seek is seeking you.","by":"Rumi"},
+  {"theme":"growth","text":"Turn your wounds into wisdom.","by":"Oprah Winfrey"},
+  {"theme":"growth","text":"Optimism is the faith that leads to achievement.","by":"Helen Keller"},
+  {"theme":"hope","text":"“Hope” is the thing with feathers that perches in the soul.","by":"Emily Dickinson"},
+  {"theme":"hope","text":"We must accept finite disappointment, but never lose infinite hope.","by":"Martin Luther King Jr."},
+  {"theme":"hope","text":"Once you choose hope, anything's possible.","by":"Christopher Reeve"},
+  {"theme":"hope","text":"This too shall pass.","by":"Persian proverb"},
+  {"theme":"resilience","text":"You may encounter many defeats, but you must not be defeated.","by":"Maya Angelou"},
+  {"theme":"resilience","text":"Fall seven times, stand up eight.","by":"Japanese proverb"},
+  {"theme":"resilience","text":"Out of suffering have emerged the strongest souls.","by":"Kahlil Gibran"},
+  {"theme":"resilience","text":"Rock bottom became the solid foundation on which I rebuilt my life.","by":"J.K. Rowling"},
+  {"theme":"positivity","text":"Very little is needed to make a happy life; it is all within yourself, in your way of thinking.","by":"Marcus Aurelius"},
+  {"theme":"positivity","text":"The happiness of your life depends upon the quality of your thoughts.","by":"Marcus Aurelius"},
+  {"theme":"positivity","text":"Don't grieve. Anything you lose comes round in another form.","by":"Rumi"},
+  {"theme":"positivity","text":"Every day may not be good, but there is something good in every day.","by":"Alice Morse Earle"}
+ ]
+}

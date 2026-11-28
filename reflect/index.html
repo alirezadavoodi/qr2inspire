@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3d44">
+<title>A moment to reflect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg1:#0f3d44; --bg2:#1f6b63; --bg3:#e9a24a; --bg4:#fbe7c6;
+    --card:#fffaf2; --ink:#2a2420; --muted:#7c6f63; --line:#eadfce;
+    --accent:#e07b39; --accent-ink:#ffffff; --teal:#1f6b63; --rec:#d9483b;
+    --chip:#f3e6d2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg1:#081d22; --bg2:#103a3a; --bg3:#7a4a1c; --bg4:#2a2018;
+      --card:#1c1f22; --ink:#f2ece4; --muted:#a69a8e; --line:#2f3337;
+      --accent:#f0954f; --accent-ink:#1a1410; --teal:#5cc3a8; --rec:#f0685b; --chip:#2a2e31;
+      --privacy:#d8c8b4;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg1:#081d22; --bg2:#103a3a; --bg3:#7a4a1c; --bg4:#2a2018;
+    --card:#1c1f22; --ink:#f2ece4; --muted:#a69a8e; --line:#2f3337;
+    --accent:#f0954f; --accent-ink:#1a1410; --teal:#5cc3a8; --rec:#f0685b; --chip:#2a2e31;
+  }
+  * { box-sizing:border-box; }
+  html { min-height:100%; background: linear-gradient(175deg, var(--bg1) 0%, var(--bg2) 38%, var(--bg3) 78%, var(--bg4) 100%); background-color: var(--bg1); }
+  html, body { margin:0; }
+  body { min-height:100vh;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 520px; margin: 0 auto; padding: calc(28px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom)); }
+  header { text-align:center; color:#fff; }
+  .eyebrow { font-size:.78rem; letter-spacing:.28em; text-transform:uppercase; opacity:.8; font-weight:500; }
+  .date { font-family:Fraunces, Georgia, serif; font-size:1.55rem; font-weight:500; margin-top:6px; }
+  .card { background:var(--card); border-radius:24px; padding:24px 20px; margin-top:20px;
+          box-shadow:0 18px 50px rgba(5,30,35,.28); }
+  .chip { display:inline-block; background:var(--chip); color:var(--muted); font-size:.75rem; font-weight:600;
+          letter-spacing:.14em; text-transform:uppercase; padding:6px 10px; border-radius:999px; }
+  h1.q { font-family:Fraunces, Georgia, serif; font-weight:500; font-size:1.6rem; line-height:1.28; margin:14px 0 0; }
+  .another { background:none; border:0; color:var(--muted); font:inherit; font-size:.9rem; text-decoration:underline;
+             text-underline-offset:3px; padding:10px 0 0; cursor:pointer; }
+
+  .recorder { display:flex; flex-direction:column; align-items:center; gap:14px; margin-top:22px; }
+  .recbtn { width:96px; height:96px; border-radius:50%; border:0; cursor:pointer; position:relative;
+            background:var(--accent); color:var(--accent-ink); display:grid; place-items:center;
+            box-shadow:0 10px 24px rgba(224,123,57,.35); transition:transform .15s ease; }
+  .recbtn:active { transform:scale(.96); }
+  .recbtn svg { width:38px; height:38px; }
+  .recbtn.recording { background:var(--rec); box-shadow:0 0 0 0 rgba(217,72,59,.5); animation:pulse 1.6s infinite; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(217,72,59,.45)} 70%{box-shadow:0 0 0 22px rgba(217,72,59,0)} 100%{box-shadow:0 0 0 0 rgba(217,72,59,0)} }
+  .hint { color:var(--muted); font-size:.95rem; text-align:center; min-height:1.4em; }
+  .timer { font-variant-numeric:tabular-nums; font-weight:600; }
+  .progress { width:100%; height:6px; background:var(--line); border-radius:6px; overflow:hidden; }
+  .progress span { display:block; height:100%; width:0; background:var(--rec); transition:width .25s linear; }
+
+  audio { width:100%; margin-top:6px; }
+  textarea { width:100%; min-height:120px; border:1px solid var(--line); background:transparent; color:var(--ink);
+             border-radius:14px; padding:12px 14px; font:inherit; font-size:1rem; resize:vertical; margin-top:16px; }
+  textarea:focus { outline:2px solid var(--teal); outline-offset:1px; }
+  .row { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  .btn { flex:1 1 140px; border:0; border-radius:999px; padding:14px 18px; font:inherit; font-weight:600; cursor:pointer; min-height:48px; }
+  .primary { background:var(--teal); color:#fff; }
+  .ghost { background:transparent; color:var(--ink); border:1px solid var(--line); }
+  .btn:disabled { opacity:.5; cursor:default; }
+  .switch { display:block; margin:18px auto 0; background:none; border:0; color:var(--muted); font:inherit; font-size:.9rem;
+            text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+
+  .quote { margin-top:20px; padding:22px 20px; border-radius:24px; background:rgba(255,250,242,.14);
+           border:1px solid rgba(255,255,255,.25); color:#fff; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+  .quote p { font-family:Fraunces, Georgia, serif; font-style:italic; font-size:1.2rem; line-height:1.45; margin:0; }
+  .quote .by { margin-top:10px; font-size:.85rem; letter-spacing:.08em; opacity:.85; }
+  .quote .by::before { content:"— "; }
+
+  .done { text-align:center; }
+  .done .big { font-family:Fraunces, Georgia, serif; font-size:1.6rem; margin:6px 0 4px; }
+  .done p { color:var(--muted); margin:6px 0 0; line-height:1.5; }
+  .seal { width:64px; height:64px; border-radius:50%; margin:0 auto 6px; display:grid; place-items:center;
+          background:var(--chip); font-size:1.8rem; }
+  .err { color:var(--rec); font-size:.92rem; text-align:center; margin-top:12px; }
+  .privacy { color:#6b4a2c; font-size:.8rem; text-align:center; margin-top:18px; line-height:1.5; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">A moment to reflect</div>
+    <div class="date" id="date"></div>
+  </header>
+
+  <section class="card" id="ask">
+    <span class="chip" id="theme">Today's question</span>
+    <h1 class="q" id="question">…</h1>
+    <button class="another" id="another" type="button">Try a different question</button>
+
+    <!-- Voice mode -->
+    <div id="voice">
+      <div class="recorder">
+        <button class="recbtn" id="recbtn" type="button" aria-label="Start recording">
+          <svg id="icMic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+          <svg id="icStop" class="hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        </button>
+        <div class="hint" id="hint">Tap to record your answer (up to 60 seconds)</div>
+        <div class="progress hidden" id="progress"><span id="bar"></span></div>
+      </div>
+      <div id="review" class="hidden">
+        <audio id="playback" controls playsinline></audio>
+        <div class="row">
+          <button class="btn ghost" id="redo" type="button">Record again</button>
+          <button class="btn primary" id="sendVoice" type="button">Save my answer</button>
+        </div>
+      </div>
+      <button class="switch" id="toWrite" type="button">Prefer to write instead?</button>
+    </div>
+
+    <!-- Text mode -->
+    <div id="write" class="hidden">
+      <textarea id="text" maxlength="1500" placeholder="Write a few honest lines…"></textarea>
+      <div class="row"><button class="btn primary" id="sendText" type="button" disabled>Save my answer</button></div>
+      <button class="switch" id="toVoice" type="button">Record a voice note instead</button>
+    </div>
+    <div class="err hidden" id="err"></div>
+  </section>
+
+  <section class="card done hidden" id="done">
+    <div class="seal">🌱</div>
+    <div class="big">Thank you.</div>
+    <p>Your answer is saved. Taking a moment for yourself is how growth happens, one day at a time.</p>
+    <p>Come back tomorrow for a new question.</p>
+  </section>
+
+  <aside class="quote" id="quoteBox">
+    <p id="quote"></p>
+    <div class="by" id="quoteBy"></div>
+  </aside>
+
+  <div class="privacy">Your answer is stored privately for this project. No name or sign-up needed.</div>
+</main>
+
+<script>
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbxeiPkfcDSYie7crggD4ruLc5GkyZpE3Vs0k0CYWG2qWPNHmmojTVyom-vvmZmKI3SBRw/exec";
+const MAX_SECONDS = 60;
+const $ = id => document.getElementById(id);
+const show = (el, on) => (typeof el === "string" ? $(el) : el).classList.toggle("hidden", !on);
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem("ref:" + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("ref:" + k, JSON.stringify(v)); } catch {} }
+};
+let uid = store.get("uid", null);
+if (!uid) { uid = Math.random().toString(36).slice(2, 10); store.set("uid", uid); }
+
+// ---- Date, question and quote of the day ----
+const now = new Date();
+const localDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+$("date").textContent = now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+const dayNum = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
+
+let data = null, pIndex = 0, current = null;
+function setPrompt(i) {
+  const ps = data.prompts;
+  pIndex = ((i % ps.length) + ps.length) % ps.length;
+  const p = ps[pIndex];
+  const qs = data.quotes.filter(q => q.theme === p.theme);
+  const q = qs[(dayNum + pIndex) % qs.length] || data.quotes[0];
+  current = { prompt: p.q, theme: p.theme, quote: q.text, quoteBy: q.by };
+  $("theme").textContent = "Today's question · " + p.theme;
+  $("question").textContent = p.q;
+  $("quote").textContent = q.text;
+  $("quoteBy").textContent = q.by;
+}
+fetch("prompts.json", { cache: "no-store" }).then(r => r.json()).then(d => {
+  data = d; setPrompt(dayNum * 7);   // spread days across the list
+}).catch(() => { $("question").textContent = "What is one thing you're grateful for today?"; current = { prompt: $("question").textContent, theme: "positivity", quote: "", quoteBy: "" }; });
+$("another").onclick = () => { if (data) setPrompt(pIndex + 1); };
+
+// ---- Is saving set up? (sheet script v3 answers ?ping) ----
+let canSave = null;
+fetch(ENDPOINT + "?ping=1").then(r => r.json()).then(j => { canSave = !!(j && j.v >= 3); }).catch(() => { canSave = false; });
+
+// ---- Recording ----
+let rec = null, chunks = [], blob = null, mime = "", startT = 0, tick = null, stream = null, seconds = 0;
+const canRecord = !!(navigator.mediaDevices && window.MediaRecorder);
+if (!canRecord) { show("voice", false); show("write", true); }
+
+function pickMime() {
+  for (const m of ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg;codecs=opus"]) {
+    if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) return m;
+  }
+  return "";
+}
+async function startRec() {
+  hideErr();
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch { return showErr("Microphone access was blocked. You can allow it in your browser settings, or write your answer instead."); }
+  mime = pickMime();
+  rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 48000 } : undefined);
+  chunks = [];
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = () => {
+    stream.getTracks().forEach(t => t.stop());
+    blob = new Blob(chunks, { type: rec.mimeType || mime || "audio/webm" });
+    $("playback").src = URL.createObjectURL(blob);
+    show("review", true); show("progress", false);
+    $("hint").textContent = `Recorded ${seconds}s. Listen back, then save.`;
+    setRecUI(false);
+  };
+  rec.start(250);
+  startT = Date.now(); seconds = 0; setRecUI(true); show("review", false); show("progress", true);
+  tick = setInterval(() => {
+    seconds = Math.round((Date.now() - startT) / 1000);
+    $("hint").innerHTML = `Recording… <span class="timer">${seconds}s</span> · tap to stop`;
+    $("bar").style.width = Math.min(100, 100 * seconds / MAX_SECONDS) + "%";
+    if (seconds >= MAX_SECONDS) stopRec();
+  }, 250);
+}
+function stopRec() { clearInterval(tick); if (rec && rec.state !== "inactive") rec.stop(); }
+function setRecUI(on) {
+  $("recbtn").classList.toggle("recording", on);
+  $("recbtn").setAttribute("aria-label", on ? "Stop recording" : "Start recording");
+  show("icMic", !on); show("icStop", on);
+}
+$("recbtn").onclick = () => (rec && rec.state === "recording") ? stopRec() : startRec();
+$("redo").onclick = () => { blob = null; show("review", false); $("hint").textContent = "Tap to record your answer (up to 60 seconds)"; $("bar").style.width = "0"; };
+
+$("toWrite").onclick = () => { stopRec(); show("voice", false); show("write", true); $("text").focus(); };
+$("toVoice").onclick = () => { show("write", false); show("voice", true); };
+$("text").oninput = () => { $("sendText").disabled = $("text").value.trim().length < 2; };
+
+// ---- Saving ----
+function showErr(m) { $("err").textContent = m; show("err", true); }
+function hideErr() { show("err", false); }
+const toBase64 = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(b); });
+
+async function submit(kind) {
+  hideErr();
+  if (canSave === false) return showErr("Saving isn't switched on yet. Please try again a bit later.");
+  const btn = kind === "voice" ? $("sendVoice") : $("sendText");
+  btn.disabled = true; const label = btn.textContent; btn.textContent = "Saving…";
+  try {
+    const payload = Object.assign({ kind: "reflection", at: new Date().toISOString(), date: localDate, user: uid,
+      text: kind === "text" ? $("text").value.trim() : "" }, current);
+    if (kind === "voice") {
+      payload.audio = await toBase64(blob);
+      payload.mime = blob.type || mime || "audio/webm";
+      payload.seconds = seconds;
+    }
+    const body = JSON.stringify(payload);
+    let ok = false;
+    try {
+      const r = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
+      const j = await r.json(); ok = !!j.ok;
+    } catch {
+      await fetch(ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
+      ok = true;   // opaque response: assume it landed
+    }
+    if (!ok) throw new Error("not saved");
+    store.set("last", localDate);
+    show("ask", false); show("done", true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch {
+    btn.disabled = false; btn.textContent = label;
+    showErr("Couldn't save just now. Check your connection and try again.");
+  }
+}
+$("sendVoice").onclick = () => blob && submit("voice");
+$("sendText").onclick = () => submit("text");
+</script>
+</body>
+</html>
