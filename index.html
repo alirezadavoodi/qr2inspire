@@ -23,6 +23,10 @@
   .rate { display:flex; gap:24px; }
   .rate button { font-size:2.4rem; width:84px; height:84px; background:#22252c; }
   #again { background:transparent; color:var(--muted); text-decoration:underline; padding:8px; }
+  #bar { display:flex; align-items:center; justify-content:center; gap:14px; padding:14px 16px calc(14px + env(safe-area-inset-bottom)); }
+  #bar .q { color:var(--muted); font-size:.95rem; }
+  #bar button { font-size:1.6rem; width:56px; height:56px; background:#22252c; }
+  #bar #skip { font-size:.95rem; width:auto; padding:0 18px; color:var(--fg); }
 </style>
 </head>
 <body>
@@ -44,6 +48,12 @@
     <button id="again">Show me another</button>
   </div>
 </div>
+<div id="bar" class="hidden">
+  <span class="q">Inspiring?</span>
+  <button data-r="1" aria-label="Yes">👍</button>
+  <button data-r="-1" aria-label="No">👎</button>
+  <button id="skip">Next ›</button>
+</div>
 
 <script>
 // ---- Config ----
@@ -58,7 +68,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 
-let items = [], current = null, player = null, started = false, tried = new Set();
+let items = [], current = null, player = null, started = false, rated = false, tried = new Set();
 const $ = id => document.getElementById(id);
 const show = (id, on) => $(id).classList.toggle("hidden", !on);
 
@@ -89,7 +99,9 @@ function playNext() {
   current = pick();
   if (!current) { $("loading").innerHTML = '<div class="big">Nothing to play right now. Try again later.</div>'; return; }
   tried.add(current.id);
-  started = false;
+  started = false; rated = false; show("bar", false);
+  $("bar").querySelector(".q").textContent = "Inspiring?";
+  $("bar").querySelectorAll("[data-r]").forEach(b => b.classList.remove("hidden"));
   const vid = current.id.replace(/^yt-/, "");
   if (!player) {
     player = new YT.Player("player", {
@@ -109,16 +121,19 @@ function armTapFallback() {
 }
 function onStateChange(e) {
   if (e.data === YT.PlayerState.PLAYING) {
-    started = true; show("tapLayer", false);
+    started = true; show("tapLayer", false); show("bar", !rated);
     const recent = store.get("recent", []).filter(x => x !== current.id);
     recent.unshift(current.id); store.set("recent", recent.slice(0, RECENT_MAX));
   }
-  if (e.data === YT.PlayerState.ENDED) show("rateLayer", true);
+  if (e.data === YT.PlayerState.ENDED) { show("bar", false); if (rated) { $("rateLayer").querySelector(".big").textContent = "Want another one?"; $("rateLayer").querySelector(".rate").classList.add("hidden"); } show("rateLayer", true); }
 }
 function onError() { playNext(); }  // removed, private, or not embeddable: quietly skip
 
 // ---- Rating ----
 function rate(r) {
+  if (rated) return; rated = true;
+  $("bar").querySelector(".q").textContent = r > 0 ? "Saved 🌱" : "Noted";
+  $("bar").querySelectorAll("[data-r]").forEach(b => b.classList.add("hidden"));
   const ratings = store.get("ratings", {}); ratings[current.id] = r; store.set("ratings", ratings);
   const prefs = store.get("prefs", {});
   for (const t of [...current.tags, "type:" + current.type, "src:" + current.source]) {
@@ -140,7 +155,8 @@ $("again").onclick = () => {
   $("rateLayer").querySelector(".rate").classList.remove("hidden");
   playNext();
 };
-document.querySelectorAll(".rate button").forEach(b => b.onclick = () => rate(+b.dataset.r));
+$("skip").onclick = () => playNext();
+document.querySelectorAll("[data-r]").forEach(b => b.onclick = () => rate(+b.dataset.r));
 
 // ---- Boot ----
 let ytReady = false, dataReady = false;
