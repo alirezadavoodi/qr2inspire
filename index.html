@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A little inspiration</title>
+<style>
+  :root { --bg:#0f1115; --fg:#f4f1ea; --muted:#9a9a9a; --accent:#ffb347; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  body { display:flex; flex-direction:column; }
+  #stage { position:relative; flex:1; display:flex; align-items:center; justify-content:center; }
+  #playerWrap { width:100%; max-width:960px; aspect-ratio:16/9; }
+  #player { width:100%; height:100%; }
+  .overlay { position:absolute; inset:0; display:flex; flex-direction:column; gap:20px;
+    align-items:center; justify-content:center; background:rgba(15,17,21,.92); text-align:center; padding:24px; }
+  .hidden { display:none !important; }
+  .big { font-size:1.4rem; line-height:1.4; }
+  .muted { color:var(--muted); font-size:.95rem; }
+  button { font:inherit; border:0; border-radius:999px; cursor:pointer; }
+  #tap { background:var(--accent); color:#1a1a1a; font-size:1.3rem; padding:18px 34px; }
+  .rate { display:flex; gap:24px; }
+  .rate button { font-size:2.4rem; width:84px; height:84px; background:#22252c; }
+  #again { background:transparent; color:var(--muted); text-decoration:underline; padding:8px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="playerWrap"><div id="player"></div></div>
+
+  <div id="loading" class="overlay"><div class="big">Finding something for you…</div></div>
+
+  <div id="tapLayer" class="overlay hidden">
+    <button id="tap">▶ Tap to play</button>
+  </div>
+
+  <div id="rateLayer" class="overlay hidden">
+    <div class="big">Did that inspire you?</div>
+    <div class="rate">
+      <button data-r="1" aria-label="Yes">👍</button>
+      <button data-r="-1" aria-label="No">👎</button>
+    </div>
+    <button id="again">Show me another</button>
+  </div>
+</div>
+
+<script>
+// ---- Config ----
+const CONTENT_URL = "content.json";
+const RATINGS_URL = "";          // set in step 3 (remote ratings store); empty = local only
+const RECENT_MAX = 10;           // don't repeat the last N items
+const AUTOPLAY_WAIT_MS = 1800;   // show "Tap to play" if autoplay hasn't started by then
+
+// ---- Safe local storage ----
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+let items = [], current = null, player = null, started = false, tried = new Set();
+const $ = id => document.getElementById(id);
+const show = (id, on) => $(id).classList.toggle("hidden", !on);
+
+// ---- Weighted random pick ----
+// Each item starts at weight 1. Ratings nudge its tags and type up or down.
+function weightOf(item) {
+  const prefs = store.get("prefs", {});
+  let w = 1;
+  for (const t of [...item.tags, "type:" + item.type, "src:" + item.source]) w *= Math.pow(1.4, prefs[t] || 0);
+  const own = store.get("ratings", {})[item.id];
+  if (own === -1) w *= 0.05;      // you disliked this exact item
+  return Math.max(w, 0.01);
+}
+function pick() {
+  const recent = store.get("recent", []);
+  let pool = items.filter(i => !tried.has(i.id) && !recent.includes(i.id));
+  if (!pool.length) pool = items.filter(i => !tried.has(i.id));
+  if (!pool.length) return null;
+  const ws = pool.map(weightOf), total = ws.reduce((a, b) => a + b, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < pool.length; i++) { if ((r -= ws[i]) <= 0) return pool[i]; }
+  return pool[pool.length - 1];
+}
+
+// ---- Playback ----
+function playNext() {
+  show("rateLayer", false); show("tapLayer", false); show("loading", true);
+  current = pick();
+  if (!current) { $("loading").innerHTML = '<div class="big">Nothing to play right now. Try again later.</div>'; return; }
+  tried.add(current.id);
+  started = false;
+  const vid = current.id.replace(/^yt-/, "");
+  if (!player) {
+    player = new YT.Player("player", {
+      videoId: vid,
+      playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+      events: { onReady, onStateChange, onError }
+    });
+  } else {
+    player.loadVideoById(vid);
+    armTapFallback();
+  }
+}
+function onReady() { show("loading", false); player.playVideo(); armTapFallback(); }
+function armTapFallback() {
+  show("loading", false);
+  setTimeout(() => { if (!started) show("tapLayer", true); }, AUTOPLAY_WAIT_MS);
+}
+function onStateChange(e) {
+  if (e.data === YT.PlayerState.PLAYING) {
+    started = true; show("tapLayer", false);
+    const recent = store.get("recent", []).filter(x => x !== current.id);
+    recent.unshift(current.id); store.set("recent", recent.slice(0, RECENT_MAX));
+  }
+  if (e.data === YT.PlayerState.ENDED) show("rateLayer", true);
+}
+function onError() { playNext(); }  // removed, private, or not embeddable: quietly skip
+
+// ---- Rating ----
+function rate(r) {
+  const ratings = store.get("ratings", {}); ratings[current.id] = r; store.set("ratings", ratings);
+  const prefs = store.get("prefs", {});
+  for (const t of [...current.tags, "type:" + current.type, "src:" + current.source]) {
+    prefs[t] = Math.max(-5, Math.min(5, (prefs[t] || 0) + r));
+  }
+  store.set("prefs", prefs);
+  if (RATINGS_URL) {
+    fetch(RATINGS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ id: current.id, title: current.title, tags: current.tags, type: current.type,
+        rating: r, at: new Date().toISOString() }) }).catch(() => {});
+  }
+  $("rateLayer").querySelector(".big").textContent = r > 0 ? "Glad it landed. 🌱" : "Noted. Next time will be different.";
+  $("rateLayer").querySelector(".rate").classList.add("hidden");
+}
+
+$("tap").onclick = () => { show("tapLayer", false); player && player.playVideo(); };
+$("again").onclick = () => {
+  $("rateLayer").querySelector(".big").textContent = "Did that inspire you?";
+  $("rateLayer").querySelector(".rate").classList.remove("hidden");
+  playNext();
+};
+document.querySelectorAll(".rate button").forEach(b => b.onclick = () => rate(+b.dataset.r));
+
+// ---- Boot ----
+let ytReady = false, dataReady = false;
+window.onYouTubeIframeAPIReady = () => { ytReady = true; if (dataReady) playNext(); };
+fetch(CONTENT_URL, { cache: "no-store" }).then(r => r.json()).then(d => {
+  items = d.items.filter(i => i.source === "youtube");
+  dataReady = true; if (ytReady) playNext();
+}).catch(() => { $("loading").innerHTML = '<div class="big">Couldn\'t load content. Please scan again.</div>'; });
+const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(s);
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "keywords": ["grow", "persistence", "resilience", "kindness"],
+  "items": [
+    {"id":"yt-H14bBuluwB8","source":"youtube","type":"talk","title":"Grit: The Power of Passion and Perseverance (Angela Lee Duckworth, TED)","tags":["persistence","grow"]},
+    {"id":"yt-6pqbj_Xe4-w","source":"youtube","type":"talk","title":"The Power of Believing That You Can Improve (Carol Dweck)","tags":["grow"]},
+    {"id":"yt-JnfBXjWm7hc","source":"youtube","type":"talk","title":"Try Something New for 30 Days (Matt Cutts, TED)","tags":["grow","persistence"]},
+    {"id":"yt-iCvmsMzlF7o","source":"youtube","type":"talk","title":"The Power of Vulnerability (Brené Brown, TED)","tags":["grow","resilience"]},
+    {"id":"yt-UF8uR6Z6KLc","source":"youtube","type":"speech","title":"Steve Jobs 2005 Stanford Commencement","tags":["grow","persistence"]},
+    {"id":"yt-b7k0a5hYnSI","source":"youtube","type":"music","title":"Unwritten (Natasha Bedingfield)","tags":["grow"]},
+    {"id":"yt-zLYECIjmnQs","source":"youtube","type":"short","title":"Famous Failures","tags":["persistence","resilience"]},
+    {"id":"yt-xo1VInw-SKc","source":"youtube","type":"music","title":"Fight Song (Rachel Platten)","tags":["persistence","resilience"]},
+    {"id":"yt-mk48xRzuNvA","source":"youtube","type":"music","title":"Hall of Fame (The Script ft. will.i.am)","tags":["persistence","grow"]},
+    {"id":"yt-1Xu_7Aspb_w","source":"youtube","type":"speech","title":"Make Your Bed (Admiral McRaven, UT Commencement)","tags":["persistence","resilience"]},
+    {"id":"yt-NWH8N-BvhAw","source":"youtube","type":"talk","title":"The Three Secrets of Resilient People (Lucy Hone, TEDx)","tags":["resilience"]},
+    {"id":"yt-F-VJQ0QQ_80","source":"youtube","type":"music","title":"Rise Up (Andra Day)","tags":["resilience","persistence"]},
+    {"id":"yt-s3tZU-oBh84","source":"youtube","type":"film-clip","title":"Rocky Balboa: It Ain't About How Hard You Hit","tags":["resilience","persistence"]},
+    {"id":"yt-UjQiKQVYELY","source":"youtube","type":"speech","title":"The Fringe Benefits of Failure (J.K. Rowling, Harvard)","tags":["resilience","grow"]},
+    {"id":"yt-w9-Az_qStOo","source":"youtube","type":"music","title":"Roar (Katy Perry)","tags":["resilience","grow"]},
+    {"id":"yt-nwAYpLVyeFU","source":"youtube","type":"short-film","title":"Kindness Boomerang: One Day (Life Vest Inside)","tags":["kindness"]},
+    {"id":"yt-uaWA2GbcnJU","source":"youtube","type":"short-film","title":"Unsung Hero (Thai Life Insurance)","tags":["kindness"]},
+    {"id":"yt-Cbk980jV7Ao","source":"youtube","type":"short-film","title":"Validation (Kurt Kuenne)","tags":["kindness"]},
+    {"id":"yt-QMnEP2DYfmI","source":"youtube","type":"short-film","title":"Ripple: Kindness Comes Back to You","tags":["kindness"]},
+    {"id":"yt-BTLAWNl1fFA","source":"youtube","type":"short-film","title":"The Color of Kindness","tags":["kindness"]},
+    {"id":"yt-yn9VxUPlC5g","source":"youtube","type":"talk","title":"Kindness (Orly Wahba, TEDx)","tags":["kindness"]},
+    {"id":"yt-l-gQLqv9f4o","source":"youtube","type":"short","title":"A Pep Talk from Kid President to You","tags":["kindness","grow"]},
+    {"id":"yt-RwlhUcSGqgs","source":"youtube","type":"short","title":"Kid President's Pep Talk to Teachers and Students","tags":["kindness","persistence"]},
+    {"id":"yt-ZMsvwwp6S7Q","source":"youtube","type":"music","title":"Count on Me (Bruno Mars)","tags":["kindness"]},
+    {"id":"yt-rBrd_3VMC3c","source":"youtube","type":"music","title":"What a Wonderful World (Louis Armstrong)","tags":["kindness","grow"]}
+  ]
+}
