@@ -4,7 +4,7 @@ const CFG = Object.assign({ content: "content.json", ns: "", mode: "inspire",
 const CONTENT_URL = CFG.content;
 if (CFG.loading) document.querySelector("#loading .big").textContent = CFG.loading;
 const RATINGS_URL = "https://script.google.com/macros/s/AKfycbxeiPkfcDSYie7crggD4ruLc5GkyZpE3Vs0k0CYWG2qWPNHmmojTVyom-vvmZmKI3SBRw/exec";          // set in step 3 (remote ratings store); empty = local only
-const EVENTS_ENABLED = false;   // turn on once the v2 Apps Script (events + stats) is deployed
+const EVENTS_ENABLED = true;    // turn on once the v2 Apps Script (events + stats) is deployed
 const RECENT_MAX = 10;           // don't repeat the last N items
 const AUTOPLAY_WAIT_MS = 1800;   // show "Tap to play" if autoplay hasn't started by then
 
