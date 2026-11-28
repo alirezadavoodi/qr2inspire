@@ -4,6 +4,7 @@ const CFG = Object.assign({ content: "content.json", ns: "", mode: "inspire",
 const CONTENT_URL = CFG.content;
 if (CFG.loading) document.querySelector("#loading .big").textContent = CFG.loading;
 const RATINGS_URL = "https://script.google.com/macros/s/AKfycbxeiPkfcDSYie7crggD4ruLc5GkyZpE3Vs0k0CYWG2qWPNHmmojTVyom-vvmZmKI3SBRw/exec";          // set in step 3 (remote ratings store); empty = local only
+const EVENTS_ENABLED = false;   // turn on once the v2 Apps Script (events + stats) is deployed
 const RECENT_MAX = 10;           // don't repeat the last N items
 const AUTOPLAY_WAIT_MS = 1800;   // show "Tap to play" if autoplay hasn't started by then
 
@@ -13,7 +14,18 @@ const store = {
   set(k, v) { try { localStorage.setItem(CFG.ns + k, JSON.stringify(v)); } catch {} }
 };
 
-let items = [], current = null, player = null, started = false, rated = false, tried = new Set();
+// Anonymous tester id (random, stays in this browser only)
+let uid = store.get("uid", null);
+if (!uid) { uid = Math.random().toString(36).slice(2, 10); store.set("uid", uid); }
+function send(event, extra) {
+  if (!RATINGS_URL || (event !== "rate" && !EVENTS_ENABLED)) return;
+  const it = current || {};
+  fetch(RATINGS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify(Object.assign({ event, mode: CFG.mode, user: uid, id: it.id, title: it.title,
+      tags: it.tags, type: it.type, at: new Date().toISOString() }, extra || {})) }).catch(() => {});
+}
+
+let items = [], current = null, finished = false, player = null, started = false, rated = false, tried = new Set();
 const $ = id => document.getElementById(id);
 const show = (id, on) => $(id).classList.toggle("hidden", !on);
 
@@ -44,7 +56,7 @@ function playNext() {
   current = pick();
   if (!current) { $("loading").innerHTML = '<div class="big">Nothing to play right now. Try again later.</div>'; return; }
   tried.add(current.id);
-  started = false; rated = false; show("bar", false);
+  started = false; finished = false; rated = false; show("bar", false);
   $("bar").querySelector(".q").textContent = CFG.barAsk;
   $("bar").querySelectorAll("[data-r]").forEach(b => b.classList.remove("hidden"));
   const vid = current.id.replace(/^yt-/, "");
@@ -66,11 +78,12 @@ function armTapFallback() {
 }
 function onStateChange(e) {
   if (e.data === YT.PlayerState.PLAYING) {
+    if (!started) send("play");
     started = true; show("tapLayer", false); show("bar", !rated);
     const recent = store.get("recent", []).filter(x => x !== current.id);
     recent.unshift(current.id); store.set("recent", recent.slice(0, RECENT_MAX));
   }
-  if (e.data === YT.PlayerState.ENDED) { show("bar", false); if (rated) { $("rateLayer").querySelector(".big").textContent = "Want another one?"; $("rateLayer").querySelector(".rate").classList.add("hidden"); } show("rateLayer", true); }
+  if (e.data === YT.PlayerState.ENDED) { if (!finished) { finished = true; send("finish"); } show("bar", false); if (rated) { $("rateLayer").querySelector(".big").textContent = "Want another one?"; $("rateLayer").querySelector(".rate").classList.add("hidden"); } show("rateLayer", true); }
 }
 function onError() { playNext(); }  // removed, private, or not embeddable: quietly skip
 
@@ -85,11 +98,7 @@ function rate(r) {
     prefs[t] = Math.max(-5, Math.min(5, (prefs[t] || 0) + r));
   }
   store.set("prefs", prefs);
-  if (RATINGS_URL) {
-    fetch(RATINGS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify({ mode: CFG.mode, id: current.id, title: current.title, tags: current.tags, type: current.type,
-        rating: r, at: new Date().toISOString() }) }).catch(() => {});
-  }
+  send("rate", { rating: r });
   $("rateLayer").querySelector(".big").textContent = r > 0 ? CFG.liked : CFG.disliked;
   $("rateLayer").querySelector(".rate").classList.add("hidden");
 }
@@ -100,11 +109,12 @@ $("again").onclick = () => {
   $("rateLayer").querySelector(".rate").classList.remove("hidden");
   playNext();
 };
-$("skip").onclick = () => playNext();
+$("skip").onclick = () => { if (started && !finished) send("skip"); playNext(); };
 document.querySelectorAll("[data-r]").forEach(b => b.onclick = () => rate(+b.dataset.r));
 
 // ---- Boot ----
 let ytReady = false, dataReady = false;
+send("open");
 window.onYouTubeIframeAPIReady = () => { ytReady = true; if (dataReady) playNext(); };
 fetch(CONTENT_URL, { cache: "no-store" }).then(r => r.json()).then(d => {
   document.querySelector("#rateLayer .big").textContent = CFG.ask;

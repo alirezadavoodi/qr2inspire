@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>QR2Inspire test stats</title>
+<style>
+:root{--bg:#f6f1ea;--card:#fff;--fg:#2b2622;--muted:#7a6f66;--line:#e8dfd4;--amber:#e0892f;--teal:#2f8f7a;--like:#3b8f5a;--dislike:#c0563b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171c;--card:#1f2229;--fg:#eee9e2;--muted:#9a948c;--line:#2d313a;--amber:#f2a94a;--teal:#5cc3a8;--like:#6cc08a;--dislike:#e07b62}}
+:root[data-theme="dark"]{--bg:#15171c;--card:#1f2229;--fg:#eee9e2;--muted:#9a948c;--line:#2d313a;--amber:#f2a94a;--teal:#5cc3a8;--like:#6cc08a;--dislike:#e07b62}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:960px;margin:0 auto;padding:28px 16px 48px}
+h1{font-size:1.6rem;margin:0}.sub{color:var(--muted);margin-top:6px;font-size:.95rem}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{margin:0 0 12px;font-size:1.1rem;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi .n{font-size:1.5rem;font-weight:650;font-variant-numeric:tabular-nums}.kpi .l{font-size:.8rem;color:var(--muted)}
+.meter{height:10px;border-radius:6px;background:var(--line);overflow:hidden;display:flex;margin-top:14px}
+.meter span{display:block;height:100%}
+.ml{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin-top:6px}
+.daily{display:flex;align-items:flex-end;gap:4px;height:120px;margin-top:12px;border-bottom:1px solid var(--line)}
+.daily div{flex:1;background:var(--amber);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.dl{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:8px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500;font-size:.8rem}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:8px 14px;cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.err{color:var(--dislike)}
+.table-wrap{overflow-x:auto}
+</style></head><body><main>
+<div class="row"><div><h1>How the test is going</h1><div class="sub" id="sub">Loading…</div></div><button id="refresh">Refresh</button></div>
+<div class="modes" id="modes"></div>
+<div class="card" style="margin-top:16px"><h2>Scans per day</h2><div class="daily" id="daily"></div><div class="dl" id="dl"></div></div>
+<div class="card" style="margin-top:16px">
+  <div class="row"><h2 style="margin:0">Content</h2><button id="spoil">Show titles (spoilers)</button></div>
+  <div class="table-wrap" id="items" hidden></div>
+</div>
+</main>
+<script>
+const URL_ = "https://script.google.com/macros/s/AKfycbxeiPkfcDSYie7crggD4ruLc5GkyZpE3Vs0k0CYWG2qWPNHmmojTVyom-vvmZmKI3SBRw/exec";
+const META = { inspire: { name: "Inspire", color: "var(--amber)" }, meditation: { name: "Meditate", color: "var(--teal)" } };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
+function render(d) {
+  document.getElementById("sub").textContent = "Updated " + new Date(d.updated).toLocaleString() + ". Testers are anonymous random IDs.";
+  const m = d.modes || {};
+  document.getElementById("modes").innerHTML = Object.keys(META).map(k => {
+    const x = m[k] || { open: 0, play: 0, finish: 0, skip: 0, like: 0, dislike: 0, testers: 0, returning: 0 };
+    const rated = x.like + x.dislike;
+    return `<div class="card"><h2><span class="dot" style="background:${META[k].color}"></span>${META[k].name}</h2>
+      <div class="kpis">
+        <div class="kpi"><div class="n">${x.testers}</div><div class="l">testers</div></div>
+        <div class="kpi"><div class="n">${x.returning}</div><div class="l">came back another day</div></div>
+        <div class="kpi"><div class="n">${x.open}</div><div class="l">scans</div></div>
+        <div class="kpi"><div class="n">${x.play}</div><div class="l">plays</div></div>
+        <div class="kpi"><div class="n">${pct(x.finish, x.play)}</div><div class="l">watched to the end</div></div>
+        <div class="kpi"><div class="n">${pct(x.skip, x.play)}</div><div class="l">skipped</div></div>
+      </div>
+      <div class="meter"><span style="width:${rated ? 100 * x.like / rated : 0}%;background:var(--like)"></span><span style="width:${rated ? 100 * x.dislike / rated : 0}%;background:var(--dislike)"></span></div>
+      <div class="ml"><span>👍 ${x.like}</span><span>${rated ? pct(x.like, rated) + " liked" : "no ratings yet"}</span><span>👎 ${x.dislike}</span></div></div>`;
+  }).join("");
+  const days = []; for (let i = 13; i >= 0; i--) { const t = new Date(Date.now() - i * 864e5); days.push(t.toISOString().slice(0, 10)); }
+  const vals = days.map(k => (d.daily || {})[k] || 0), max = Math.max(1, ...vals);
+  document.getElementById("daily").innerHTML = vals.map((v, i) => `<div title="${days[i]}: ${v} scans" style="height:${100 * v / max}%"></div>`).join("");
+  document.getElementById("dl").innerHTML = `<span>${days[0].slice(5)}</span><span>max ${Math.max(...vals)} / day</span><span>today</span>`;
+  const rows = Object.keys(m).flatMap(k => (m[k].items || []).map(it => Object.assign({ mode: META[k] ? META[k].name : k }, it)))
+    .sort((a, b) => (b.like - b.dislike) - (a.like - a.dislike) || b.play - a.play);
+  document.getElementById("items").innerHTML = rows.length ? `<table><thead><tr><th>Title</th><th>Mode</th><th class="n">Plays</th><th class="n">Finished</th><th class="n">👍</th><th class="n">👎</th></tr></thead><tbody>${
+    rows.map(r => `<tr><td>${esc(r.title)}</td><td>${esc(r.mode)}</td><td class="n">${r.play}</td><td class="n">${r.finish}</td><td class="n">${r.like}</td><td class="n">${r.dislike}</td></tr>`).join("")}</tbody></table>` : "<p class='sub'>Nothing played yet.</p>";
+}
+function load() {
+  document.getElementById("sub").textContent = "Loading…";
+  fetch(URL_, { cache: "no-store" }).then(r => r.json()).then(render)
+    .catch(() => { document.getElementById("sub").innerHTML = '<span class="err">Couldn\'t load stats yet. The sheet script may need its v2 update.</span>'; });
+}
+document.getElementById("refresh").onclick = load;
+document.getElementById("spoil").onclick = e => { const t = document.getElementById("items"); t.hidden = !t.hidden; e.target.textContent = t.hidden ? "Show titles (spoilers)" : "Hide titles"; };
+load();
+</script></body></html>
